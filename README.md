@@ -1,13 +1,14 @@
-## What is Majrusz Library? [![](http://cf.way2muchnoise.eu/full_majrusz-library_downloads.svg)](https://www.curseforge.com/minecraft/mc-mods/majrusz-library)
+## What is Majrusz Library Neo? [![](http://cf.way2muchnoise.eu/full_majrusz-library_downloads.svg)](https://www.curseforge.com/minecraft/mc-mods/majrusz-library)
 **Majrusz Library Neo** is an unofficial Minecraft modification port which shares common code for other Majrusz's modifications.
 
 ## Dependent modifications
-- [Majrusz's Enchantments Neo comming soon]
-- [Majrusz's Progressive Difficulty Neo comming soon]
-- [Majrusz's Accessories Neo comming soon]
+- [Majrusz's Enchantments Neo comming soon](https://github.com/Volkolyan/majruszsenchantments-neo)
+- [Majrusz's Progressive Difficulty Neo comming soon](https://github.com/Volkolyan/majruszsdifficulty-neo)
+- [Majrusz's Accessories Neo comming soon](https://github.com/Volkolyan/majruszsaccessories-neo)
 
 ## Supported platforms
-- [NeoForge](https://neoforged.net) _(since 7.1.0)_
+- [NeoForge](https://neoforged.net)
+- Other mod loaders might be supported later.
 
 ## Where is Majrusz Library Neo officially available?
 - [Modrinth Comming Soon]
