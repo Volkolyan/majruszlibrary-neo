@@ -1,0 +1,27 @@
+{
+  "required": true,
+  "package": "com.majruszlibrary.mixin.fabric",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "refmap": "majruszlibrary.refmap.json",
+  "client": [
+    "MixinAbstractContainerScreen",
+    "MixinGui",
+    "MixinMinecraft",
+    "MixinParticleEngine"
+  ],
+  "mixins": [
+    "MixinEnchantmentHelper",
+    "MixinEnderMan",
+    "MixinFishingHook",
+    "MixinLivingEntity",
+    "MixinLootDataType",
+    "MixinLootTable",
+    "MixinLootTable2",
+    "MixinLootTableBuilder",
+    "MixinPlayer"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

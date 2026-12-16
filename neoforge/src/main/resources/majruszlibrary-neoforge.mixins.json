@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "package": "com.majruszlibrary.mixin.neoforge",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "client": [
+    "MixinAbstractContainerScreen"
+  ],
+  "mixins": [
+    "MixinAquaFishingBobberEntity",
+    "MixinLootTable"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

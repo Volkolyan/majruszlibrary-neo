@@ -1,0 +1,23 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven {
+            name = 'NeoForge'
+            url = 'https://neoforged.net'
+        }
+        maven {
+            name = 'MixinSponge'
+            url = 'https://spongepowered.org'
+        }
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
+}
+
+rootProject.name = 'majruszlibrary'
+include 'common'
+// include 'fabric'
+// include 'forge'
+include 'neoforge'
