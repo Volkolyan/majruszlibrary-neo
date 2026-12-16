@@ -11,7 +11,7 @@
 - Other mod loaders might be supported later.
 
 ## Where is Majrusz Library Neo officially available?
-- [Modrinth Comming Soon]
+- [Modrinth](https://modrinth.com/mod/majrusz-library-neo)
 
 ## Developer information:
 Building from Source
