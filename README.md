@@ -12,6 +12,7 @@
 
 ## Where is Majrusz Library Neo officially available?
 - [Modrinth](https://modrinth.com/mod/majrusz-library-neo)
+- [CurseForge](https://www.curseforge.com/minecraft/mc-mods/majrusz-library-neo/)
 
 ## Developer information:
 Building from Source
