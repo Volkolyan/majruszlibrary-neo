@@ -8,7 +8,7 @@
 
 ## Supported platforms
 - [NeoForge](https://neoforged.net)
-- Other mod loaders might be supported later.
+- Fabric mod loader might be supported later.
 
 ## Where is Majrusz Library Neo officially available?
 - [Modrinth](https://modrinth.com/mod/majrusz-library-neo)
