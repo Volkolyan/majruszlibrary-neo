@@ -11,9 +11,9 @@
     "MixinParticleEngine"
   ],
   "mixins": [
-    "MixinEnchantmentHelper",
     "MixinEnderMan",
     "MixinFishingHook",
+    "MixinItemStackFabric",
     "MixinLivingEntity",
     "MixinLootDataType",
     "MixinLootTable",

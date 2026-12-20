@@ -1,15 +1,15 @@
 package com.majruszlibrary.registry;
 
+
 import com.majruszlibrary.annotation.Dist;
 import com.majruszlibrary.annotation.OnlyIn;
 import com.majruszlibrary.events.OnParticlesRegisteredFabric;
-import com.majruszlibrary.mixin.IMixinCriteriaTriggers;
-import com.majruszlibrary.mixin.IMixinSpawnPlacements;
+import com.majruszlibrary.modhelper.ModHelper;
 import com.majruszlibrary.platform.Side;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistry;
+import net.fabricmc.fabric.api.registry.FabricBrewingRecipeRegistryBuilder;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -29,6 +29,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.SpawnPlacementType;
+import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -53,10 +55,11 @@ public class RegistryFabric implements IRegistryPlatform {
 		object.set( ()->value, ()->true );
 	}
 
-	@Override
-	public void register( RegistryCallbacks callbacks ) {
-		callbacks.execute( Custom.Advancements.class, this::registerAdvancement );
-		callbacks.execute( Custom.Attributes.class, this::registerAttribute );
+    @Override
+    public void register(ModHelper helper, RegistryCallbacks callbacks ) {
+
+        callbacks.execute( Custom.Advancements.class, new AdvancementRegistrar( helper )::register );
+        callbacks.execute( Custom.Attributes.class, this::registerAttribute );
 		callbacks.execute( Custom.PotionRecipe.class, this::registerPotionRecipe );
 		callbacks.execute( Custom.SpawnPlacements.class, this::registerSpawnPlacement );
 
@@ -80,7 +83,7 @@ public class RegistryFabric implements IRegistryPlatform {
 
 	@Override
 	public IAccessor< Enchantment > getEnchantments() {
-		return new Accessor<>( BuiltInRegistries.ENCHANTMENT );
+		return null;
 	}
 
 	@Override
@@ -98,11 +101,13 @@ public class RegistryFabric implements IRegistryPlatform {
 		return FabricLoader.getInstance().getConfigDir();
 	}
 
-	private < Type extends CriterionTrigger< ? > > void registerAdvancement( Type trigger ) {
-		IMixinCriteriaTriggers.register( trigger );
-	}
+    private record AdvancementRegistrar( ModHelper helper ) {
+        public < Type extends CriterionTrigger< ? > > void register( Type trigger ) {
+            Registry.register( BuiltInRegistries.TRIGGER_TYPES, this.helper.getLocation( "basic_trigger" ), trigger );
+        }
+    }
 
-	private < Type extends LivingEntity > void registerAttribute( EntityType< Type > type, AttributeSupplier attributes ) {
+    private < Type extends LivingEntity > void registerAttribute( EntityType< Type > type, AttributeSupplier attributes ) {
 		FabricDefaultAttributeRegistry.register( type, attributes );
 	}
 
@@ -121,22 +126,26 @@ public class RegistryFabric implements IRegistryPlatform {
 		OnParticlesRegisteredFabric.listen( data->data.engine.register( type, factory::apply ) );
 	}
 
-	private void registerPotionRecipe( Supplier< ? extends Potion > input, Supplier< ? extends Item > item, Supplier< ? extends Potion > output ) {
-		FabricBrewingRecipeRegistry.registerPotionRecipe( input.get(), Ingredient.of( item.get() ), output.get() );
-	}
+    private void registerPotionRecipe( Supplier< ? extends Potion > input, Supplier< ? extends Item > item, Supplier< ? extends Potion > output ) {
+        FabricBrewingRecipeRegistryBuilder.BUILD.register( builder->builder.registerPotionRecipe(
+                BuiltInRegistries.POTION.wrapAsHolder( input.get() ),
+                Ingredient.of( item.get() ),
+                BuiltInRegistries.POTION.wrapAsHolder( output.get() )
+        ) );
+    }
 
-	@OnlyIn( Dist.CLIENT )
+    @OnlyIn( Dist.CLIENT )
 	private < Type extends Entity > void registerRenderer( EntityType< Type > type, EntityRendererProvider< Type > factory ) {
 		EntityRendererRegistry.register( type, factory );
 	}
 
-	private < Type extends Mob > void registerSpawnPlacement( EntityType< Type > entityType, SpawnPlacements.Type type, Heightmap.Types heightmap,
-		SpawnPlacements.SpawnPredicate< Type > predicate
-	) {
-		IMixinSpawnPlacements.register( entityType, type, heightmap, predicate );
-	}
+    private < Type extends Mob > void registerSpawnPlacement( EntityType< Type > entityType, SpawnPlacementType type, Heightmap.Types heightmap,
+                                                              SpawnPlacements.SpawnPredicate< Type > predicate
+    ) {
+        SpawnPlacements.register( entityType, type, heightmap, predicate );
+    }
 
-	private static class Accessor< Type > implements IAccessor< Type > {
+    private static class Accessor< Type > implements IAccessor< Type > {
 		private final Registry< Type > registry;
 
 		public Accessor( Registry< Type > registry ) {

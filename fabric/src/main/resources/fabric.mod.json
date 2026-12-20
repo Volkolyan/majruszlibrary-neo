@@ -22,10 +22,8 @@
   ],
   "accessWidener" : "${mod_id}.accesswidener",
   "depends": {
-    "fabric": "*",
-    "minecraft": "${fabric_minecraft_version_range}"
-  },
-  "custom": {
-    "update": "${mod_update}"
+    "fabric-api": "*",
+    "minecraft": "${fabric_minecraft_version_range}",
+    "java": ">=21"
   }
 }

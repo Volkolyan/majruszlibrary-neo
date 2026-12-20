@@ -5,10 +5,7 @@ import com.majruszlibrary.platform.Side;
 import java.io.InputStream;
 import java.net.URI;
 import java.net.URL;
-import java.nio.file.FileSystem;
-import java.nio.file.FileSystems;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.nio.file.*;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
@@ -59,8 +56,20 @@ class ClassFinder {
                 URL url = resources.nextElement();
                 URI uri = url.toURI();
                 if( "jar".equals( uri.getScheme() ) ) {
-                    try( FileSystem fs = FileSystems.newFileSystem( uri, Collections.emptyMap() ) ) {
+                    FileSystem fs;
+                    boolean created = false;
+                    try {
+                        fs = FileSystems.getFileSystem( uri );
+                    } catch( FileSystemNotFoundException exception ) {
+                        fs = FileSystems.newFileSystem( uri, Collections.emptyMap() );
+                        created = true;
+                    }
+                    try {
                         result.addAll( this.scanPath( fs.getPath( rootPath ), rootPackage ) );
+                    } finally {
+                        if( created ) {
+                            fs.close();
+                        }
                     }
                 } else {
                     result.addAll( this.scanPath( Path.of( uri ), rootPackage ) );

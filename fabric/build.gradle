@@ -2,11 +2,9 @@ plugins {
     id 'fabric-loom'
     id 'java'
     id 'maven-publish'
-    id 'net.darkhax.curseforgegradle'
-    id 'com.modrinth.minotaur'
 }
 
-sourceCompatibility = targetCompatibility = JavaVersion.VERSION_17
+sourceCompatibility = targetCompatibility = JavaVersion.VERSION_21
 
 base {
     archivesName = "${mod_archives_name}-fabric-${minecraft_version}-${mod_version}"
@@ -95,12 +93,15 @@ loom {
 
 tasks.withType(JavaCompile).configureEach {
     options.setEncoding('UTF-8')
-    options.release.set(17)
+    options.release.set(21)
+}
+
+tasks.named('compileJava', JavaCompile) {
     source(commonSrcDir)
 }
 
 java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(17))
+    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
 }
 
 processResources {
@@ -113,38 +114,6 @@ processResources {
     }
 }
 
-modrinth {
-    token.set(System.getenv('MODRINTH_TOKEN'))
-    projectId.set(modrinth_project_id)
-    changelog.set(changelogText)
-    versionNumber.set(mod_version)
-    versionName.set("${mod_display_name} ${mod_version}")
-    versionType.set('release')
-    uploadFile.set(file("build/libs/${mod_archives_name}-fabric-${minecraft_version}-${mod_version}.jar"))
-    gameVersions.set([minecraft_version])
-    loaders.set(['fabric', 'quilt'])
-    dependencies {
-        required.project('fabric-api')
-    }
-}
-
-task curseforge(type: net.darkhax.curseforgegradle.TaskPublishCurseForge) {
-    dependsOn 'build'
-    group = 'publishing'
-    apiToken = System.getenv('CURSEFORGE_TOKEN')
-
-    def file = upload(curseforge_project_id, file("build/libs/${mod_archives_name}-fabric-${minecraft_version}-${mod_version}.jar"))
-    file.displayName = "${mod_display_name} ${mod_version} (Fabric)"
-    file.changelog = changelogText
-    file.changelogType = 'markdown'
-    file.addModLoader('Fabric', 'Quilt')
-    file.addGameVersion(minecraft_version)
-    file.addGameVersion('Client', 'Server')
-    file.addJavaVersion('Java 17')
-    file.releaseType = 'release'
-    file.addRequirement('fabric-api')
-}
-
 tasks.register('publishMods') {
     group = 'publishing'
     if( !mod_version.contains('unfinished') ) {
@@ -152,5 +121,18 @@ tasks.register('publishMods') {
         dependsOn tasks.named('curseforge')
     } else {
         logger.error('Tried to publish unfinished mod')
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifactId = "${mod_archives_name}-fabric"
+            version = "${minecraft_version}-${mod_version}"
+            from components.java
+        }
+    }
+    repositories {
+        mavenLocal()
     }
 }

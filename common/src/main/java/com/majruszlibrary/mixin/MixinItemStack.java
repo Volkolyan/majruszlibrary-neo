@@ -27,7 +27,8 @@ import java.util.function.Consumer;
 
 @Mixin( value = ItemStack.class, priority = 1100 )
 public abstract class MixinItemStack {
-    @Inject(
+    // Moved this method to each loader separately
+    /*@Inject(
             at = @At( "RETURN" ),
             method = "hurtAndBreak (ILnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Ljava/util/function/Consumer;)V"
     )
@@ -48,7 +49,7 @@ public abstract class MixinItemStack {
                 onBreak.accept( item );
             }
         }
-    }
+    }*/
 
     @Inject(
             at = @At( "RETURN" ),

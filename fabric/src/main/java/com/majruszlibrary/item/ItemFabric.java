@@ -13,24 +13,24 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import java.util.function.Supplier;
 
 public class ItemFabric implements IItemPlatform {
-	@Override
-	public < Type extends EntityType< ? extends Mob > > Supplier< SpawnEggItem > createEgg( Supplier< Type > type, int backgroundColor, int highlightColor ) {
-		return ()->{
-			SpawnEggItem item = new SpawnEggItem( type.get(), backgroundColor, highlightColor, new Item.Properties() );
-			DispenserBlock.registerBehavior( item, ( source, stack )->{
-				Direction face = source.getBlockState().getValue( DispenserBlock.FACING );
-				try {
-					type.get().spawn( source.getLevel(), stack, null, source.getPos().relative( face ), MobSpawnType.DISPENSER, face != Direction.UP, false );
-				} catch( Exception exception ) {
-					return ItemStack.EMPTY;
-				}
+    @Override
+    public < Type extends EntityType< ? extends Mob > > Supplier< SpawnEggItem > createEgg( Supplier< Type > type, int backgroundColor, int highlightColor ) {
+        return ()->{
+            SpawnEggItem item = new SpawnEggItem( type.get(), backgroundColor, highlightColor, new Item.Properties() );
+            DispenserBlock.registerBehavior( item, ( source, stack )->{
+                Direction face = source.state().getValue( DispenserBlock.FACING );
+                try {
+                    type.get().spawn( source.level(), stack, null, source.pos().relative( face ), MobSpawnType.DISPENSER, face != Direction.UP, false );
+                } catch( Exception exception ) {
+                    return ItemStack.EMPTY;
+                }
 
-				stack.shrink( 1 );
-				source.getLevel().gameEvent( GameEvent.ENTITY_PLACE, source.getPos(), GameEvent.Context.of( source.getBlockState() ) );
-				return stack;
-			} );
+                stack.shrink( 1 );
+                source.level().gameEvent( GameEvent.ENTITY_PLACE, source.pos(), GameEvent.Context.of( source.state() ) );
+                return stack;
+            } );
 
-			return item;
-		};
-	}
+            return item;
+        };
+    }
 }

@@ -3,6 +3,7 @@
   "package": "com.majruszlibrary.mixin",
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
+  "refmap": "majruszlibrary.refmap.json",
   "client": [
     "MixinBlockEntityWithoutLevelRenderer",
     "MixinClientLevel",
