@@ -1,5 +1,6 @@
 package com.majruszlibrary.item;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -8,9 +9,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 public class CustomEnchantment {
+    private static final Map< ResourceKey< Enchantment >, CustomEnchantment > REGISTRY = new ConcurrentHashMap<>();
+
     private final ResourceKey< Enchantment > key;
     private boolean isCurse = false;
     private boolean isEnabled = true;
@@ -22,6 +27,14 @@ public class CustomEnchantment {
 
     public CustomEnchantment( ResourceLocation id ) {
         this.key = ResourceKey.create( Registries.ENCHANTMENT, id );
+        REGISTRY.put( this.key, this );
+    }
+
+    public static boolean isEnabled( Holder< Enchantment > holder ) {
+        return holder.unwrapKey()
+                .map( REGISTRY::get )
+                .map( CustomEnchantment::isEnabled )
+                .orElse( true );
     }
 
     public ResourceKey< Enchantment > getKey() {
